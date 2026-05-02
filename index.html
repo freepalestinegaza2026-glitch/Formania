@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دولة فرمانيا</title>  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+    body{background:radial-gradient(circle at top,#1e3a8a,#0f172a 60%,#020617);color:white;min-height:100vh;}
+
+    header{
+      position:sticky;top:0;z-index:1000;
+      padding:15px 20px;
+      display:flex;justify-content:space-between;align-items:center;
+      background:rgba(255,255,255,0.06);
+      backdrop-filter:blur(10px);
+      flex-wrap:wrap;
+    }
+
+    header h1{color:#38bdf8;font-size:18px;display:flex;align-items:center;gap:10px;}
+
+    .flag-box,.map-box{
+      width:35px;height:22px;
+      border-radius:4px;
+      background:rgba(255,255,255,0.1);
+      overflow:hidden;
+      display:flex;align-items:center;justify-content:center;
+      font-size:10px;
+    }
+
+    nav a{color:#e2e8f0;margin:0 6px;text-decoration:none;font-size:12px;cursor:pointer;}
+    nav a:hover{color:#38bdf8;}
+
+    .hero{text-align:center;padding:70px 20px 30px;}
+    .hero h2{font-size:34px;color:#38bdf8;}
+    .hero p{color:#cbd5e1;margin-top:10px;}
+
+    .section{padding:40px 15px;text-align:center;}
+
+    .box{background:rgba(255,255,255,0.06);padding:12px;border-radius:10px;max-width:420px;margin:auto;margin-top:10px;}
+
+    input,select{
+      width:90%;padding:8px;margin:5px 0;
+      border:none;border-radius:6px;
+    }
+
+    button{
+      padding:8px 16px;background:#38bdf8;border:none;border-radius:8px;cursor:pointer;
+      margin-top:6px;
+    }
+
+    .hidden{display:none;}
+
+    .admin-panel{
+      position:fixed;
+      bottom:10px;
+      left:10px;
+      background:rgba(0,0,0,0.6);
+      padding:10px;
+      border-radius:10px;
+      font-size:12px;
+    }
+  </style></head>
+<body><header>
+  <h1>
+    <div class="flag-box" id="flagBox">🏳️</div>
+    <div class="map-box" id="mapBox">🗺️</div>
+    دولة فرمانيا 👑
+  </h1>  <nav>
+    <a onclick="show('home')">الرئيسية</a>
+    <a onclick="show('ministries')">الوزارات</a>
+    <a onclick="show('citizenship')">الجنسية</a>
+    <a onclick="show('map')">الخريطة</a>
+    <a onclick="show('login')">دخول المدير</a>
+  </nav>
+</header><section id="home" class="section">
+  <div class="hero">
+    <h2>دولة فرمانيا 🚀</h2>
+    <p>نظام دولة: المدير يتحكم والضيوف يقدمون طلب الجنسية</p><div id="adminTools" class="box hidden">
+  <p>👑 أدوات المدير</p>
+  <p>رفع العلم</p>
+  <input type="file" accept="image/*" onchange="loadFlag(event)">
+
+  <p>رفع الخريطة</p>
+  <input type="file" accept="image/*" onchange="loadMap(event)">
+</div>
+
+<div id="guestMsg" class="box">
+  👀 أنت ضيف — يمكنك فقط تقديم طلب الجنسية
+</div>
+
+  </div>
+</section><section id="ministries" class="section hidden">
+  <h2>الوزارات</h2>
+  <div class="box">🏛️ الداخلية</div>
+  <div class="box">💰 الاقتصاد</div>
+  <div class="box">🎓 التعليم</div>
+  <div class="box">🏥 الصحة</div>
+</section><section id="citizenship" class="section hidden">
+  <h2>طلب الجنسية 🧾</h2>
+  <div class="box">
+    <input id="cname" placeholder="الاسم">
+    <input id="country" placeholder="الدولة الحالية">
+    <input id="cage" type="number" placeholder="العمر">
+    <button onclick="addCitizen()">تقديم الطلب</button>
+  </div>  <div class="box">
+    📊 عدد الطلبات: <span id="count">0</span>
+  </div>
+</section><section id="map" class="section hidden">
+  <h2>الخريطة 🗺️</h2>
+  <div class="box" id="mapView">لا توجد خريطة مرفوعة</div>
+</section><section id="login" class="section hidden">
+  <h2>تسجيل دخول المدير</h2>
+  <div class="box">
+    <input type="password" id="pass" placeholder="كلمة السر">
+    <button onclick="login()">دخول</button>
+  </div>
+</section><div class="admin-panel">
+  الحالة: <span id="status">ضيف</span>
+</div><script>
+let isAdmin=false;
+let citizens=JSON.parse(localStorage.getItem('citizens')||'[]');
+
+function show(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function login(){
+  if(pass.value==='1234'){
+    isAdmin=true;
+    status.innerText='مدير';
+    adminTools.classList.remove('hidden');
+    guestMsg.classList.add('hidden');
+    alert('تم تسجيل دخول المدير');
+    show('home');
+  }else alert('كلمة السر خطأ');
+}
+
+function addCitizen(){
+  citizens.push({name:cname.value,country:country.value,age:cage.value});
+  localStorage.setItem('citizens',JSON.stringify(citizens));
+  count.innerText=citizens.length;
+  alert('تم إرسال طلب الجنسية');
+}
+
+function loadFlag(e){
+  if(!isAdmin)return;
+  const r=new FileReader();
+  r.onload=ev=>flagBox.innerHTML=`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+  r.readAsDataURL(e.target.files[0]);
+}
+
+function loadMap(e){
+  if(!isAdmin)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    mapBox.innerHTML=`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+    mapView.innerHTML=`<img src="${ev.target.result}" style="max-width:100%;border-radius:10px">`;
+  };
+  r.readAsDataURL(e.target.files[0]);
+}
+
+count.innerText=citizens.length;
+</script></body>
+</html>
